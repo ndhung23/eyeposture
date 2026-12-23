@@ -1,0 +1,13 @@
+# Next.js
+.next/
+out/
+node_modules/
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment
+.env*
+!.env.example
+
+# Vercel
+.vercel/

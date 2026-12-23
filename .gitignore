@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Build outputs
+dist/
+build/
+out/
+.next/
+.turbo/
+target/
+*.tsbuildinfo
+
+# Rust / Tauri Desktop artifacts
+src-tauri/target/
+*.exe
+*.msi
+*.dmg
+*.appimage
+
+# Local SQLite & Logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+npm-debug.log*
+coverage/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

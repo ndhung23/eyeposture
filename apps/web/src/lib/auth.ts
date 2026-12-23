@@ -73,7 +73,9 @@ export async function verifyRefreshToken(token: string): Promise<JwtPayload> {
 
 export async function verifyGoogleIdToken(idToken: string) {
   const clientId =
-    process.env.GOOGLE_CLIENT_ID ?? process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+    process.env.GOOGLE_CLIENT_ID ??
+    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ??
+    process.env.AUTH_GOOGLE_ID;
   const client = new OAuth2Client(clientId);
   const ticket = await client.verifyIdToken({
     idToken,

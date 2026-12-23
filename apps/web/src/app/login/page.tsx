@@ -34,9 +34,23 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [gsiReady, setGsiReady] = useState(false);
+  const [googleClientId, setGoogleClientId] = useState(
+    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '',
+  );
 
   const dict = getDictionary(locale);
-  const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
+
+  useEffect(() => {
+    if (googleClientId) return;
+    fetch('/api/auth/config')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.googleClientId) {
+          setGoogleClientId(data.googleClientId);
+        }
+      })
+      .catch(() => {});
+  }, [googleClientId]);
 
   useEffect(() => {
     if (!gsiReady || !window.google || !buttonRef.current || !googleClientId) {

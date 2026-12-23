@@ -82,9 +82,7 @@ export default function HomePage() {
       })
       .catch(() => {});
 
-    const apiBase =
-      process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080/api/v1';
-    fetch(`${apiBase.replace(/\/$/, '')}/plans`)
+    fetch('/api/plans')
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (Array.isArray(data) && data.length > 0) {

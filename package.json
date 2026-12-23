@@ -6,8 +6,7 @@
     "packages/*"
   ],
   "scripts": {
-    "dev:api": "npm run dev --workspace=@eyeposture/api",
-    "dev:web": "npm run dev --workspace=@eyeposture/web",
+    "dev": "npm run dev --workspace=@eyeposture/web",
     "build": "npm run build --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",

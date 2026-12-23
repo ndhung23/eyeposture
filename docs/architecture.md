@@ -2,14 +2,11 @@
 
 ## 1. Architectural Philosophy
 
-EyePosture v2.0 cleanly separates **Web (Landing + Google Auth + Admin)** from **Desktop (`.exe` Rust App)**:
-1. **Web (`apps/web` — Next.js on Vercel)**:
-   - Public **Landing Page** introducing EyePosture (3 Levels of Product, USPs, pricing overview) with direct **`.exe` download links**.
-   - **Google-only Login**: Single authentication method via Google OAuth 2.0 -> NestJS JWT.
-   - **Admin Dashboard (`/admin`)**: Protected by `ADMIN` role JWT, allowing administrators to view, search, activate/suspend user accounts, and manage user licenses.
-2. **Backend (`apps/api` — NestJS + PostgreSQL/Prisma)**:
-   - Handles Google OAuth verification, JWT issuance (`USER` / `ADMIN` roles), Admin user management, SePay/Stripe webhooks, and Ed25519 entitlement minting.
-3. **Desktop (`apps/desktop` — Rust Tauri v2 `.exe`)**:
+EyePosture v2.0 uses a **single Next.js full-stack project on Vercel** for Web + Cloud API, paired with a **Rust (Tauri v2)** desktop `.exe`:
+1. **Web Full-Stack (`apps/web` — Next.js on Vercel)**:
+   - **Frontend**: Landing Page (`/`) + `.exe` download links, Google-only Login (`/login`), and Admin User Management (`/admin`).
+   - **Backend (Next.js Route Handlers `/api/*`)**: Google OAuth `id_token` verification, JWT (`jose`) issuance & `HttpOnly` cookies, Admin user/license management, and PostgreSQL persistence via **Prisma ORM**.
+2. **Desktop (`apps/desktop` — Rust Tauri v2 `.exe`)**:
    - Runs 100% on-device AI (Distance, 3D Posture, ErgoBlink EAR), 20-20-20 & hydration reminders, gamification streaks, local SQLite storage, and offline Ed25519 license verification.
 
 ---
@@ -18,10 +15,9 @@ EyePosture v2.0 cleanly separates **Web (Landing + Google Auth + Admin)** from *
 
 ```mermaid
 flowchart TB
-    subgraph Web["Web Portal (apps/web - Next.js on Vercel)"]
-        LP["Landing Page + .exe Download"]
-        GLOGIN["Google-Only Login"]
-        ADMIN["Admin User Management (/admin)"]
+    subgraph Vercel["Single Vercel Project (apps/web - Next.js Full-Stack)"]
+        UI["Pages: Landing + .exe Download, Google Login, Admin (/admin)"]
+        API["Route Handlers (/api/auth/*, /api/admin/*, /api/plans)"]
     end
 
     subgraph Desktop["Desktop Client (apps/desktop - Rust Tauri v2 .exe)"]
@@ -29,18 +25,14 @@ flowchart TB
         CORE_D["Rust Core (Tray, Reminder, Billing, SQLite)"]
     end
 
-    subgraph Cloud["Cloud Backend"]
-        API["apps/api (NestJS + Prisma ORM)"]
-        PG["PostgreSQL Database"]
+    subgraph Cloud["External Services"]
+        PG["Managed PostgreSQL (Neon / Supabase)"]
         GOOGLE["Google OAuth 2.0"]
-        PAY["SePay / Stripe Webhooks"]
     end
 
-    LP -->|Download .exe| Desktop
-    GLOGIN <-->|Google id_token / JWT| API
-    ADMIN <-->|Admin API + JWT| API
-    CORE_D <-->|Sync & Entitlements + JWT| API
-    API <-->|Verify Token| GOOGLE
+    UI -->|Download .exe| Desktop
+    UI <-->|Cookies / JSON| API
+    CORE_D <-->|Bearer JWT + Sync| API
+    API <-->|Verify id_token| GOOGLE
     API <-->|Prisma Client| PG
-    PAY -->|Webhook| API
 ```

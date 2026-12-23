@@ -2,15 +2,6 @@ import { cookies } from 'next/headers';
 
 export const ACCESS_COOKIE = 'ep_access_token';
 export const REFRESH_COOKIE = 'ep_refresh_token';
-export const LOCALE_COOKIE = 'ep_locale';
-
-export function getApiBaseUrl(): string {
-  return (
-    process.env.API_INTERNAL_URL ??
-    process.env.NEXT_PUBLIC_API_URL ??
-    'http://localhost:8080/api/v1'
-  ).replace(/\/$/, '');
-}
 
 export async function setAuthCookies(accessToken: string, refreshToken: string) {
   const store = await cookies();

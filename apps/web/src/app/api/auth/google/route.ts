@@ -1,26 +1,25 @@
 import { NextResponse } from 'next/server';
-import { getApiBaseUrl, setAuthCookies } from '@/lib/cookies';
+import { AuthError, authenticateGoogleUser } from '@/lib/auth';
+import { setAuthCookies } from '@/lib/cookies';
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const res = await fetch(`${getApiBaseUrl()}/auth/google`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ idToken: body.idToken }),
-    });
-
-    const data = await res.json();
-    if (!res.ok) {
-      return NextResponse.json(data, { status: res.status });
+    if (!body?.idToken || typeof body.idToken !== 'string') {
+      return NextResponse.json({ message: 'MISSING_ID_TOKEN' }, { status: 400 });
     }
 
-    await setAuthCookies(data.accessToken, data.refreshToken);
-    return NextResponse.json({ user: data.user });
-  } catch {
+    const result = await authenticateGoogleUser(body.idToken);
+    await setAuthCookies(result.accessToken, result.refreshToken);
+
+    return NextResponse.json(result);
+  } catch (err) {
+    if (err instanceof AuthError) {
+      return NextResponse.json({ message: err.code }, { status: err.status });
+    }
     return NextResponse.json(
-      { message: 'AUTH_PROXY_ERROR' },
-      { status: 500 },
+      { message: 'INVALID_GOOGLE_TOKEN' },
+      { status: 401 },
     );
   }
 }
